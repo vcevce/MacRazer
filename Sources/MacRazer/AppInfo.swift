@@ -60,6 +60,13 @@ enum ProjectLinks {
     /// The homepage's section on usage stats: what's sent, and how to delete it.
     static let privacy = URL(string: "https://macrazer.com/#privacy")!
 
+    /// Where this fork's builds come from, and so where it looks for updates: the fork, not
+    /// `repo`. An update from the original project needs macOS 13, and installing one would
+    /// replace the app with a copy that can't start on macOS 12, which this fork exists for.
+    /// Everything else still points at the original: its source, its issues (a device report
+    /// helps there) and its author.
+    static let updates = URL(string: "https://github.com/vcevce/MacRazer")!
+
     static let issues = repo.appendingPathComponent("issues")
     /// Where a report goes when Send can't: offline, over the daily cap, or refused.
     static let contactEmail = "contact@macrazer.com"
@@ -93,7 +100,7 @@ enum ProjectLinks {
     }
     /// Where "Full release notes" goes: the popover shows a parsed summary, this is the
     /// unabridged original.
-    static let latestRelease = repo.appendingPathComponent("releases/latest")
+    static let latestRelease = updates.appendingPathComponent("releases/latest")
     /// One release's DMG, by version. The updater fetches the exact release it announced, not
     /// GitHub's "latest" pointer: the app picks the newest release itself, by version number,
     /// while GitHub picks "latest" by date or by hand, and the two can disagree (a hotfix for an
@@ -106,7 +113,7 @@ enum ProjectLinks {
     /// `Scripts/release.sh` tags every release. `Scripts/make-dmg.sh` keeps the asset named
     /// `MacRazer.dmg` on every release.
     static func dmg(forVersion version: String, tag: String? = nil) -> URL {
-        repo.appendingPathComponent("releases/download/\(tag ?? "v\(version)")/MacRazer.dmg")
+        updates.appendingPathComponent("releases/download/\(tag ?? "v\(version)")/MacRazer.dmg")
     }
     /// The list, not `releases/latest`. The app shows the span between the version you are on
     /// and the one you are getting, and one release cannot describe a span.
@@ -119,7 +126,7 @@ enum ProjectLinks {
     /// `releases/latest` filtered drafts and prereleases on GitHub's side. The list does not,
     /// so that rule now lives in `ReleaseSpan` where it can be tested.
     static let releasesAPI =
-        URL(string: "https://api.github.com/repos/SorcRR/MacRazer/releases?per_page=20")!
+        URL(string: "https://api.github.com/repos/vcevce/MacRazer/releases?per_page=20")!
 
     // Upstream, credited in the About window and NOTICE.md.
     static let openRazer = URL(string: "https://github.com/openrazer/openrazer")!

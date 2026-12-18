@@ -89,20 +89,29 @@ final class UpdatePayloadCheckTests: XCTestCase {
 /// The updater downloads the exact release it announced. GitHub's "latest" pointer is chosen by
 /// date or by hand, the announced version by number, and the two can disagree.
 final class ReleaseDownloadLinkTests: XCTestCase {
+    func testUpdatesComeFromTheForkNotTheOriginalProject() {
+        // The original's releases need macOS 13: one installed over this build would not start
+        // on macOS 12. The list and the download have to name the same place.
+        XCTAssertEqual(ProjectLinks.releasesAPI.absoluteString,
+                       "https://api.github.com/repos/vcevce/MacRazer/releases?per_page=20")
+        XCTAssertEqual(ProjectLinks.latestRelease.absoluteString, "https://github.com/vcevce/MacRazer/releases/latest")
+        XCTAssertEqual(ProjectLinks.repo.absoluteString, "https://github.com/SorcRR/MacRazer")
+    }
+
     func testDownloadIsPinnedToTheAnnouncedVersion() {
         XCTAssertEqual(ProjectLinks.dmg(forVersion: "0.4.1").absoluteString,
-                       "https://github.com/SorcRR/MacRazer/releases/download/v0.4.1/MacRazer.dmg")
+                       "https://github.com/vcevce/MacRazer/releases/download/v0.4.1/MacRazer.dmg")
         // Not a constant in disguise: the version really is what picks the release.
         XCTAssertEqual(ProjectLinks.dmg(forVersion: "1.0.0").absoluteString,
-                       "https://github.com/SorcRR/MacRazer/releases/download/v1.0.0/MacRazer.dmg")
+                       "https://github.com/vcevce/MacRazer/releases/download/v1.0.0/MacRazer.dmg")
     }
 
     func testTheReleasesOwnTagWinsOverTheUsualPrefix() {
         // The list parser accepts a tag with or without the `v`; the download has to as well,
         // or a release tagged `0.6.0` is announced and then 404s on every install.
         XCTAssertEqual(ProjectLinks.dmg(forVersion: "0.6.0", tag: "0.6.0").absoluteString,
-                       "https://github.com/SorcRR/MacRazer/releases/download/0.6.0/MacRazer.dmg")
+                       "https://github.com/vcevce/MacRazer/releases/download/0.6.0/MacRazer.dmg")
         XCTAssertEqual(ProjectLinks.dmg(forVersion: "0.6.0", tag: "v0.6.0").absoluteString,
-                       "https://github.com/SorcRR/MacRazer/releases/download/v0.6.0/MacRazer.dmg")
+                       "https://github.com/vcevce/MacRazer/releases/download/v0.6.0/MacRazer.dmg")
     }
 }

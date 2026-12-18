@@ -175,7 +175,7 @@ public final class HolidayGame: ObservableObject {
         let bubble = HolidayBubble(id: UUID(), spot: peek.spot, text: peek.character.catchLine, character: peek.character)
         self.bubble = bubble
         Task { [weak self] in
-            try? await Task.sleep(for: .seconds(1.3))
+            try? await Task.sleep(seconds: 1.3)
             if self?.bubble == bubble { self?.bubble = nil }
         }
         justCaught[surface] = true
@@ -221,13 +221,13 @@ public final class HolidayGame: ObservableObject {
                 if waited >= HolidayGameRules.rushGap.upperBound, powerUps?.isActive(.rush) == true { break }
                 let rushToUse = powerUps?.unused.contains { $0.gift.powerUps.contains(.rush) } == true
                 let step = rushToUse ? min(0.25, wait - waited) : wait - waited
-                try? await Task.sleep(for: .seconds(step))
+                try? await Task.sleep(seconds: step)
                 waited += step
             }
             // Wait for a moment with no real click and a card that isn't under the pointer.
             var spot = eligibleSpot(on: surface)
             while !Task.isCancelled, spot == nil {
-                try? await Task.sleep(for: .seconds(1))
+                try? await Task.sleep(seconds: 1)
                 spot = eligibleSpot(on: surface)
             }
             guard !Task.isCancelled, let spot else { return }
@@ -242,7 +242,7 @@ public final class HolidayGame: ObservableObject {
                                    position: 0.15 + random() * 0.65, seconds: seconds)
             lastSpot[surface] = spot
             self.peek = peek
-            try? await Task.sleep(for: .seconds(seconds))
+            try? await Task.sleep(seconds: seconds)
             // Its own character goes back in, whatever ended the wait. Caught meanwhile, it's
             // gone already and `caught` started a fresh loop; stopped for another reason (the
             // screens going dark, the season ending), this one ends too, but never leaves a character out.

@@ -32,7 +32,7 @@ struct UpdatedView: View {
                     Text("MacRazer is free and built in my spare time. If it's useful, a tip helps.")
                         .font(.system(size: 11.5)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Link(destination: ProjectLinks.tip) {
+                    LinkCompat(destination: ProjectLinks.tip) {
                         Label("Leave a Tip", systemImage: "heart")
                     }
                     .buttonStyle(.bordered)

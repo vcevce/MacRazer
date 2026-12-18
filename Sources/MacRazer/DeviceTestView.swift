@@ -650,7 +650,7 @@ struct DeviceTestView: View {
                         let nothing = model.buttonsSeen.isEmpty && model.keysSeen.isEmpty
                         Text(nothing ? "Nothing yet" : "Seen so far")
                             .font(.system(size: 11)).foregroundStyle(.secondary)
-                        FlowLayout(spacing: 6) {
+                        FlowCompat(spacing: 6) {
                             ForEach(model.buttonChips, id: \.self) { label in
                                 chip(ButtonCapture.friendlyName(label), color: .razerGreen)
                             }
@@ -886,8 +886,9 @@ struct DeviceTestView: View {
     /// Large buttons, unless a screen's row doesn't fit at that size. The longest row is the
     /// start screen of a partly supported mouse that also offers the Bluetooth test.
     private var footer: some View {
-        ViewThatFits(in: .horizontal) {
+        FittingViewCompat(in: .horizontal) {
             footerRow.controlSize(.large)
+        } fallback: {
             footerRow.controlSize(.regular)
         }
     }
@@ -945,7 +946,7 @@ struct DeviceTestView: View {
             case .review where model.sendState == .sent:
                 // The next step the screen asks for comes first.
                 if model.otherLink != nil { RerunButton("Test again", compact: true) { model.testAgain() } }
-                Link(destination: ProjectLinks.tip) {
+                LinkCompat(destination: ProjectLinks.tip) {
                     Label {
                         Text("Leave a tip")
                     } icon: {
@@ -1020,7 +1021,7 @@ struct DeviceTestView: View {
             // No Return shortcut while keys are recorded: the Return that pressed Next would
             // land in the report as a key, and a side button set to Return would skip ahead.
             Button { model.next() } label: { nextLabel(model.buttonsSeen.isEmpty && model.keysSeen.isEmpty ? "Skip" : "Next") }
-                .keyboardShortcut(model.recordKeys ? nil : .defaultAction).buttonStyle(RazerProminentButtonStyle())
+                .keyboardShortcutCompat(model.recordKeys ? nil : .defaultAction).buttonStyle(RazerProminentButtonStyle())
         default:
             Button { model.next() } label: { nextLabel("Next") }
                 .disabled(model.running || model.report == nil || (model.stage == .lighting && !model.lightingAnswered))

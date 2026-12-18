@@ -39,7 +39,7 @@ final class UpdatedWindowController: NSObject, AppWindowPresenter, NSWindowDeleg
                 updateChecker: updateChecker,
                 onDone: { [weak self] in self?.window?.close() },
                 usageStats: usageStats))
-            controller.sizingOptions = [.preferredContentSize]
+            controller.followsContentSize = true
             let w = NSWindow(contentViewController: controller)
             w.title = "MacRazer Updated"
             w.styleMask = [.titled, .closable]

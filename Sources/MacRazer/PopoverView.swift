@@ -868,7 +868,7 @@ struct PopoverView: View {
             } else {
                 // Wraps to new rows — a plain HStack overflows the fixed-width popover
                 // once a handful of profiles exist.
-                FlowLayout(spacing: 6) {
+                FlowCompat(spacing: 6) {
                     ForEach(controller.profiles) { profileChip($0) }
                     if !isAddingProfile { addProfileChip }
                 }
@@ -1183,7 +1183,7 @@ struct PopoverView: View {
                         .font(.system(size: 34, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(controller.batteryPercent ?? 100 < Battery.lowThresholdPercent ? Color.batteryLow : .primary)
-                        .contentTransition(.numericText())
+                        .numericTextTransitionCompat()
                     Text("%").font(.system(size: 17, weight: .medium)).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -2099,14 +2099,14 @@ struct PopoverView: View {
 
     private var footer: some View {
         HStack(spacing: 4) {
-            Link(destination: ProjectLinks.site) {
+            LinkCompat(destination: ProjectLinks.site) {
                 Text(verbatim: "v\(appVersion)")
                     .font(.system(size: 11))
+                    .underline(versionHovered)
                     // Nothing at rest marks it as a link — the footer should stay quiet — so
                     // hover has to carry the whole affordance: colour and underline together,
                     // since colour alone is easy to miss at 11pt in tertiary grey.
                     .foregroundStyle(versionHovered ? AnyShapeStyle(Color.razerGreenText) : AnyShapeStyle(.tertiary))
-                    .underline(versionHovered)
             }
             .buttonStyle(.plain)
             .onHover { versionHovered = $0 }
@@ -2115,7 +2115,7 @@ struct PopoverView: View {
             Spacer()
             // One quiet icon, never a banner: the popover is where people spend their time,
             // and anything louder here would read as nagging.
-            Link(destination: ProjectLinks.tip) {
+            LinkCompat(destination: ProjectLinks.tip) {
                 Image(systemName: tipHovered ? "heart.fill" : "heart")
                     .font(.system(size: 12.5))
                     .foregroundStyle(tipHovered ? AnyShapeStyle(Color.razerGreenText) : AnyShapeStyle(.secondary))

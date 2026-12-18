@@ -31,8 +31,8 @@ func titledSection<Content: View>(_ title: String, @ViewBuilder _ content: () ->
     VStack(alignment: .leading, spacing: 12) {
         Text(title.uppercased())
             .font(.system(size: 10, weight: .semibold))
-            .foregroundStyle(.tertiary)
             .kerning(0.6)
+            .foregroundStyle(.tertiary)
         content()
     }
     .padding(14)
@@ -215,6 +215,7 @@ func batteryLevelColor(forPercent pct: Int) -> Color {
 /// Minimal left-aligned flow container: lays subviews in rows, wrapping when the next one
 /// wouldn't fit the proposed width. SwiftUI has no built-in flow layout, and the profile
 /// chips would otherwise overflow the fixed-width popover once a handful of profiles exist.
+@available(macOS 13, *)
 struct FlowLayout: Layout {
     var spacing: CGFloat = 6
 

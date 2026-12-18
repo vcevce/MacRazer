@@ -83,7 +83,7 @@ private struct PeekingCharacter: View {
         }
         .task {
             let stay = max(0.1, peek.seconds - HolidayGameRules.slideSeconds * 2)
-            try? await Task.sleep(for: .seconds(HolidayGameRules.slideSeconds + stay))
+            try? await Task.sleep(seconds: HolidayGameRules.slideSeconds + stay)
             withAnimation(.easeIn(duration: HolidayGameRules.slideSeconds)) { out = false }
         }
     }

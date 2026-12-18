@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Part of MacRazer, a control app for Razer mice on macOS. See LICENSE and NOTICE.md.
 
+import AppKit
 import Foundation
 import ServiceManagement
 
 /// "Start MacRazer at login", backed by `SMAppService.mainApp` — the modern login-item API
 /// (macOS 13+; the app targets 14), which is also what puts MacRazer in System Settings ›
 /// General › Login Items so it can be switched off from outside the app.
+///
+/// macOS 12 has no `SMAppService`, and what it has instead needs a helper app inside the
+/// bundle. So there the switch is off and says where to add MacRazer by hand
+/// (`systemCanRegister`), and nothing is registered, by default or otherwise.
 ///
 /// **On by default.** A menu bar battery meter that silently stops existing after every
 /// reboot, until you remember to go and open it, isn't a battery meter. The default is
@@ -31,13 +36,18 @@ final class LaunchAtLogin: ObservableObject {
     /// (or won't exist) at the next boot. See `AppLocation`.
     @Published private(set) var isSupported: Bool
 
+    /// False on macOS 12, where the app can't make itself a login item (see above).
+    static var systemCanRegister: Bool {
+        if #available(macOS 13, *) { true } else { false }
+    }
+
     /// Not private: `UpdateChecker` reads it as evidence that some version of the app has run
     /// on this machine before. Sharing the constant rather than the string, because a defaults
     /// key spelled out in two files is a rename away from being quietly wrong in one of them.
     static let appliedDefaultKey = "launchAtLoginDefaultApplied"
 
     init() {
-        isSupported = AppLocation.installedBundleURL != nil
+        isSupported = Self.systemCanRegister && AppLocation.installedBundleURL != nil
         refresh()
     }
 
@@ -46,7 +56,7 @@ final class LaunchAtLogin: ObservableObject {
     /// back, exactly as with the permission rechecks.
     func refresh() {
         guard !RenderOptions.isActive else { return }
-        guard isSupported else {
+        guard isSupported, #available(macOS 13, *) else {
             isEnabled = false
             needsApproval = false
             return
@@ -57,7 +67,7 @@ final class LaunchAtLogin: ObservableObject {
     }
 
     func setEnabled(_ on: Bool) {
-        guard isSupported else { return }
+        guard isSupported, #available(macOS 13, *) else { return }
         lastError = nil
         // Whichever way this goes, the user has now expressed a choice — record that the
         // default no longer applies, so a failure here doesn't get silently "corrected" by
@@ -82,7 +92,14 @@ final class LaunchAtLogin: ObservableObject {
         refresh()
     }
 
-    func openLoginItemsSettings() { SMAppService.openSystemSettingsLoginItems() }
+    func openLoginItemsSettings() {
+        if #available(macOS 13, *) {
+            SMAppService.openSystemSettingsLoginItems()
+        } else {
+            // macOS 12 keeps Login Items in a tab of Users & Groups.
+            NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Library/PreferencePanes/Accounts.prefPane"))
+        }
+    }
 
     /// The switch as an installed copy sees it, for the `render-ui` preview — `swift run` has
     /// no bundle, so the real state there is always the disabled one.
@@ -104,7 +121,8 @@ final class LaunchAtLogin: ObservableObject {
     /// launch macOS hasn't settled yet, and the retry next launch costs nothing, whereas
     /// recording it would quietly cost the user the feature forever.
     func applyDefaultOnFirstRun() {
-        guard isSupported, !UserDefaults.standard.bool(forKey: Self.appliedDefaultKey) else { return }
+        guard isSupported, #available(macOS 13, *),
+              !UserDefaults.standard.bool(forKey: Self.appliedDefaultKey) else { return }
         // Already registered — the user added MacRazer to Login Items by hand under an older
         // build. Nothing to do, and nothing to undo later.
         guard !isEnabled else {

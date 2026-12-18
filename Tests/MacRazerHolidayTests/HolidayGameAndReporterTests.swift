@@ -156,10 +156,10 @@ final class HolidayGameAndReporterTests: XCTestCase {
         game.setVisible(.popover, true)
         XCTAssertTrue(game.watchingClicks)
         h.setDecorations(on: false)
-        await Task.yield(); try? await Task.sleep(for: .milliseconds(50))
+        await Task.yield(); try? await Task.sleep(seconds: 0.05)
         XCTAssertFalse(game.watchingClicks, "Nothing watches clicks with the decorations off")
         h.setDecorations(on: true)
-        try? await Task.sleep(for: .milliseconds(50))
+        try? await Task.sleep(seconds: 0.05)
         XCTAssertTrue(game.watchingClicks)
         game.setVisible(.popover, false)
     }

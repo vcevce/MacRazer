@@ -160,8 +160,8 @@ final class DpiButtonCheckTests: XCTestCase {
 
     /// The screen hears of a press when it ends, and not of what comes before it asked.
     func testTheScreenHearsOfEachPress() {
-        let clock = OSAllocatedUnfairLock(initialState: 0.0)
-        let heard = OSAllocatedUnfairLock(initialState: [DeviceReport.DpiButtonPresses]())
+        let clock = Locked(initialState: 0.0)
+        let heard = Locked(initialState: [DeviceReport.DpiButtonPresses]())
         let recorder = DpiButtonRecorder(now: { clock.withLock { $0 } }, onPresses: { p in heard.withLock { $0.append(p) } })
         func send(_ key: UInt8, at time: Double) {
             clock.withLock { $0 = time }

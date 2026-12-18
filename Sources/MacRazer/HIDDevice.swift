@@ -369,7 +369,7 @@ final class HIDDevice {
 
     /// Per interface picked and searched this run (by registry ID, new on every replug), what
     /// the search found there.
-    private static let searched = OSAllocatedUnfairLock<[UInt64: LinkSearch.Outcome]>(initialState: [:])
+    private static let searched = Locked<[UInt64: LinkSearch.Outcome]>(initialState: [:])
 
     /// Records (or with nil, drops) what a search found on `pickID`, and drops the entries of
     /// interfaces no longer attached, so replugs don't pile up.

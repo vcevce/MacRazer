@@ -56,7 +56,7 @@ public struct HolidayLeaderboardPage: View {
                 Text(subtitle).font(.system(size: 11)).foregroundStyle(.secondary)
             }
             Spacer()
-            Image(systemName: "trophy.fill").font(.system(size: 15)).foregroundStyle(HolidayColor.gold)
+            Image(systemName: HolidaySymbol.trophy).font(.system(size: 15)).foregroundStyle(HolidayColor.gold)
                 .accessibilityHidden(true)
         }
     }
@@ -277,8 +277,9 @@ public struct HolidayLeaderboardPage: View {
             if !listScrolls {
                 rowList(lazy: true)
             } else if board.visibleRows.count <= Self.wholeUpTo {
-                ViewThatFits(in: .vertical) {
+                FittingViewCompat(in: .vertical) {
                     rowList(lazy: false)
+                } fallback: {
                     scrolling
                 }
             } else {
@@ -499,7 +500,7 @@ public struct HolidayPrivacyRow: View {
 
     public var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "trophy.fill").font(.system(size: 13)).foregroundStyle(HolidayColor.gold)
+            Image(systemName: HolidaySymbol.trophy).font(.system(size: 13)).foregroundStyle(HolidayColor.gold)
                 .frame(width: 18)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {

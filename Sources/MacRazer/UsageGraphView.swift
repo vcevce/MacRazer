@@ -62,64 +62,10 @@ struct UsageGraphView: View {
                 if displaySamples.count < 4 {
                     placeholder(controller.charging ? "Charging. Usage tracking paused" : "Gathering data…")
                 } else {
-                    Chart {
-                        // The previous charge, one flat dimmed series behind the live one
-                        // (~2 charges of context so a recharge doesn't blank the chart).
-                        // Sharing the level bands' by:-value mechanism keeps it a separate
-                        // series, so it can't draw a connecting line across the charge gap.
-                        ForEach(controller.previousCycleSamples, id: \.t) { sample in
-                            LineMark(x: .value("Time", sample.t), y: .value("Battery", sample.pct))
-                                .foregroundStyle(by: .value("Level", Self.previousBand))
-                                .interpolationMethod(.monotone)
-                        }
-                        ForEach(controller.batterySamples, id: \.t) { sample in
-                            // Colored like the battery bar/gauge on the main page
-                            // (low/mid/full). A plain per-point `.foregroundStyle(Color)`
-                            // doesn't segment a LineMark in Swift Charts — every point ends
-                            // up resolving to one style for the whole line.
-                            // `foregroundStyle(by:)` + a matching `chartForegroundStyleScale`
-                            // is what actually splits it into colored segments by value.
-                            LineMark(x: .value("Time", sample.t), y: .value("Battery", sample.pct))
-                                .foregroundStyle(by: .value("Level", Self.levelBand(sample.pct)))
-                                .interpolationMethod(.monotone)
-                        }
-                        if let hovered = hoveredSample {
-                            RuleMark(x: .value("Time", hovered.t))
-                                .foregroundStyle(.secondary.opacity(0.25))
-                            PointMark(x: .value("Time", hovered.t), y: .value("Battery", hovered.pct))
-                                .foregroundStyle(isPreviousCycle(hovered) ? Self.previousColor : batteryLevelColor(forPercent: hovered.pct))
-                                .symbolSize(50)
-                        }
-                    }
-                    .chartForegroundStyleScale([
-                        Self.lowBand: Color.batteryLow, Self.midBand: Color.batteryMid, Self.fullBand: Color.batteryFull,
-                        Self.previousBand: Self.previousColor,
-                    ])
-                    .chartLegend(.hidden)
-                    .chartYScale(domain: 0...100)
-                    .chartXAxis { AxisMarks(values: .automatic(desiredCount: 3)) }
-                    .chartYAxis { AxisMarks(values: [0, 50, 100]) }
-                    .frame(height: 120)
-                    .chartOverlay { proxy in
-                        GeometryReader { geo in
-                            hoverCatcher(proxy: proxy, geo: geo) { date in
-                                hoveredSample = displaySamples.min {
-                                    abs($0.t.timeIntervalSince(date)) < abs($1.t.timeIntervalSince(date))
-                                }
-                            } onEnd: {
-                                hoveredSample = nil
-                            }
-                        }
-                    }
-                    // The published samples are re-decimated on every poll, which can shift
-                    // which timestamps survive — re-snap an active hover to the new array so
-                    // the marker (matched by exact timestamp above) doesn't vanish and leave
-                    // a stale hover pill in the header.
-                    .onChangeCompat(of: controller.batterySamples) { _, _ in
-                        guard let hovered = hoveredSample else { return }
-                        hoveredSample = displaySamples.min {
-                            abs($0.t.timeIntervalSince(hovered.t)) < abs($1.t.timeIntervalSince(hovered.t))
-                        }
+                    if #available(macOS 13, *) {
+                        cycleChart
+                    } else {
+                        chartNeedsMacOS13
                     }
                 }
             }
@@ -226,26 +172,104 @@ struct UsageGraphView: View {
                 if controller.pastCycles.isEmpty {
                     placeholder("No completed charge cycles tracked yet")
                 } else {
-                    // Bucketing by day would stack two same-day charges into one bar; use the
-                    // exact end timestamp so each cycle gets its own bar.
-                    Chart(controller.pastCycles, id: \.start) { cycle in
-                        let isHovered = hoveredCycle?.start == cycle.start
-                        BarMark(x: .value("Charge", cycle.end), y: .value("Hours", cycle.duration / 3600))
-                            .foregroundStyle(Color.razerGreen.opacity(isHovered ? 1.0 : 0.75))
+                    if #available(macOS 13, *) {
+                        trendBars
+                    } else {
+                        chartNeedsMacOS13
                     }
-                    .chartXAxis { AxisMarks(values: .automatic(desiredCount: 3)) }
-                    .frame(height: 100)
-                    .chartOverlay { proxy in
-                        GeometryReader { geo in
-                            hoverCatcher(proxy: proxy, geo: geo) { date in
-                                hoveredCycle = controller.pastCycles.min {
-                                    abs($0.end.timeIntervalSince(date)) < abs($1.end.timeIntervalSince(date))
-                                }
-                            } onEnd: {
-                                hoveredCycle = nil
-                            }
-                        }
+                }
+            }
+        }
+    }
+
+    // MARK: The charts themselves (Swift Charts, macOS 13 and later)
+
+    /// In a chart's place on macOS 12, which has no Swift Charts. The figures between the
+    /// charts don't need one, so they are all there.
+    private var chartNeedsMacOS13: some View { placeholder("This graph needs macOS 13 or later") }
+
+    @available(macOS 13, *)
+    private var cycleChart: some View {
+        Chart {
+            // The previous charge, one flat dimmed series behind the live one
+            // (~2 charges of context so a recharge doesn't blank the chart).
+            // Sharing the level bands' by:-value mechanism keeps it a separate
+            // series, so it can't draw a connecting line across the charge gap.
+            ForEach(controller.previousCycleSamples, id: \.t) { sample in
+                LineMark(x: .value("Time", sample.t), y: .value("Battery", sample.pct))
+                    .foregroundStyle(by: .value("Level", Self.previousBand))
+                    .interpolationMethod(.monotone)
+            }
+            ForEach(controller.batterySamples, id: \.t) { sample in
+                // Colored like the battery bar/gauge on the main page
+                // (low/mid/full). A plain per-point `.foregroundStyle(Color)`
+                // doesn't segment a LineMark in Swift Charts — every point ends
+                // up resolving to one style for the whole line.
+                // `foregroundStyle(by:)` + a matching `chartForegroundStyleScale`
+                // is what actually splits it into colored segments by value.
+                LineMark(x: .value("Time", sample.t), y: .value("Battery", sample.pct))
+                    .foregroundStyle(by: .value("Level", Self.levelBand(sample.pct)))
+                    .interpolationMethod(.monotone)
+            }
+            if let hovered = hoveredSample {
+                RuleMark(x: .value("Time", hovered.t))
+                    .foregroundStyle(.secondary.opacity(0.25))
+                PointMark(x: .value("Time", hovered.t), y: .value("Battery", hovered.pct))
+                    .foregroundStyle(isPreviousCycle(hovered) ? Self.previousColor : batteryLevelColor(forPercent: hovered.pct))
+                    .symbolSize(50)
+            }
+        }
+        .chartForegroundStyleScale([
+            Self.lowBand: Color.batteryLow, Self.midBand: Color.batteryMid, Self.fullBand: Color.batteryFull,
+            Self.previousBand: Self.previousColor,
+        ])
+        .chartLegend(.hidden)
+        .chartYScale(domain: 0...100)
+        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 3)) }
+        .chartYAxis { AxisMarks(values: [0, 50, 100]) }
+        .frame(height: 120)
+        .chartOverlay { proxy in
+            GeometryReader { geo in
+                hoverCatcher(proxy: proxy, geo: geo) { date in
+                    hoveredSample = displaySamples.min {
+                        abs($0.t.timeIntervalSince(date)) < abs($1.t.timeIntervalSince(date))
                     }
+                } onEnd: {
+                    hoveredSample = nil
+                }
+            }
+        }
+        // The published samples are re-decimated on every poll, which can shift
+        // which timestamps survive — re-snap an active hover to the new array so
+        // the marker (matched by exact timestamp above) doesn't vanish and leave
+        // a stale hover pill in the header.
+        .onChangeCompat(of: controller.batterySamples) { _, _ in
+            guard let hovered = hoveredSample else { return }
+            hoveredSample = displaySamples.min {
+                abs($0.t.timeIntervalSince(hovered.t)) < abs($1.t.timeIntervalSince(hovered.t))
+            }
+        }
+    }
+
+    @available(macOS 13, *)
+    private var trendBars: some View {
+        // Bucketing by day would stack two same-day charges into one bar; use the
+        // exact end timestamp so each cycle gets its own bar.
+        Chart(controller.pastCycles, id: \.start) { cycle in
+            let isHovered = hoveredCycle?.start == cycle.start
+            BarMark(x: .value("Charge", cycle.end), y: .value("Hours", cycle.duration / 3600))
+                .foregroundStyle(Color.razerGreen.opacity(isHovered ? 1.0 : 0.75))
+        }
+        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 3)) }
+        .frame(height: 100)
+        .chartOverlay { proxy in
+            GeometryReader { geo in
+                hoverCatcher(proxy: proxy, geo: geo) { date in
+                    hoveredCycle = controller.pastCycles.min {
+                        abs($0.end.timeIntervalSince(date)) < abs($1.end.timeIntervalSince(date))
+                    }
+                } onEnd: {
+                    hoveredCycle = nil
                 }
             }
         }
@@ -278,6 +302,7 @@ struct UsageGraphView: View {
     /// position to the chart's x-axis value, and reports it via `onMove` (nil x is ignored,
     /// since `value(atX:)` returns nil outside the plot area's bounds). `onEnd` fires when the
     /// pointer leaves so the caller can clear its hover state.
+    @available(macOS 13, *)
     private func hoverCatcher(proxy: ChartProxy, geo: GeometryProxy, onMove: @escaping (Date) -> Void, onEnd: @escaping () -> Void) -> some View {
         Rectangle()
             .fill(.clear)

@@ -84,7 +84,7 @@ public final class HolidayPowerUps: ObservableObject {
     /// While playing, saves what's left every few seconds: a crash or a forced quit gives
     /// back at most that much.
     private var saver: Task<Void, Never>?
-    static let saveEvery: Duration = .seconds(5)
+    static let saveEvery: TimeInterval = 5
 
     init(holiday: Holiday, presents: HolidayPresents) {
         self.holiday = holiday
@@ -146,7 +146,7 @@ public final class HolidayPowerUps: ObservableObject {
             // idle: only while playing with a power-up running: stopped by `setPlaying(false)`, or
             // here once the last one runs out.
             while !Task.isCancelled {
-                try? await Task.sleep(for: Self.saveEvery)
+                try? await Task.sleep(seconds: Self.saveEvery)
                 guard let self, !Task.isCancelled else { return }
                 self.flush()
                 // All run out: settled, so the change is published and the countdown's

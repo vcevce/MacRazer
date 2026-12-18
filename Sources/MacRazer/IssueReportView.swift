@@ -112,7 +112,7 @@ struct IssueReportView: View {
     @ViewBuilder private var footer: some View {
         HStack {
             if model.sendState == .sent {
-                Link(destination: ProjectLinks.tip) {
+                LinkCompat(destination: ProjectLinks.tip) {
                     Label {
                         Text("Leave a tip")
                     } icon: {

@@ -17,7 +17,7 @@ extension View {
             .padding(4)
             // The editor's own opaque background would sit as a flat box on a glass or tinted
             // window; a faint fill like the cards keeps it readable on all of them.
-            .scrollContentBackground(.hidden)
+            .hiddenScrollBackgroundCompat()
             .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 7))
             .overlay(alignment: .topLeading) {
                 if isEmpty {

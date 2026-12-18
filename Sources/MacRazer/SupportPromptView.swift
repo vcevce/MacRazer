@@ -408,7 +408,7 @@ final class SupportPromptWindowController: NSObject, AppWindowPresenter, NSWindo
                 self?.prompt.markDeclined(pid: mouse.pid)
                 self?.window?.close()
             }))
-        controller.sizingOptions = [.preferredContentSize]
+        controller.followsContentSize = true
         let w = NSWindow(contentViewController: controller)
         w.title = checkup ? "Mouse Check-up" : retest ? "Test Your Mouse Again" : "Help Support This Mouse"
         w.styleMask = [.titled, .closable]

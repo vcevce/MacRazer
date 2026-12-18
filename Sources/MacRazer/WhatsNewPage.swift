@@ -103,8 +103,8 @@ struct ReleaseNotesList: View {
                     if !section.title.isEmpty {
                         Text(section.title.uppercased())
                             .font(.system(size: 9.5, weight: .semibold))
-                            .foregroundStyle(.tertiary)
                             .kerning(0.6)
+                            .foregroundStyle(.tertiary)
                     }
                     // Indexed: two releases can carry the same headline, and an identical
                     // bullet twice in one section is legal markdown.

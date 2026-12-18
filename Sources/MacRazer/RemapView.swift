@@ -130,7 +130,7 @@ struct RemapView: View {
                 Text("Your button works. MacRazer is free and built in my spare time, and a tip keeps it going.")
                     .font(.system(size: 11)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Link(destination: ProjectLinks.tip) {
+                LinkCompat(destination: ProjectLinks.tip) {
                     Label("Leave a Tip", systemImage: "heart")
                 }
                 .font(.system(size: 11))
@@ -366,12 +366,12 @@ struct RemapView: View {
                 if DockSwipe.isSupported { followPointerToggle }
                 // Esc belongs to the key recorder while it's up, as with the Back button.
                 Button("Done") { editingGesture = nil }
-                    .keyboardShortcut(isRecording ? nil : KeyboardShortcut.cancelAction)
+                    .keyboardShortcutCompat(isRecording ? nil : KeyboardShortcut.cancelAction)
             }
             .padding(20)
             .frame(width: 320)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
-            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { gestureEditorHeight = $0 }
+            .onHeightChangeCompat { gestureEditorHeight = $0 }
         }
     }
 
@@ -445,7 +445,7 @@ struct RemapView: View {
             if let b = remapper.lastDetectedButton {
                 Text("Detected: \(ButtonRemapper.label(for: b))")
                     .font(.system(size: 12, weight: .medium))
-                    .contentTransition(.opacity)
+                    .opacityTransitionCompat()
             } else {
                 Text("Press a button on your mouse to identify it…")
                     .font(.system(size: 12)).foregroundStyle(.secondary)

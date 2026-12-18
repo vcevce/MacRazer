@@ -582,7 +582,7 @@ final class HolidayLeaderboardTests: XCTestCase {
         source.gifts = [.goldenMouse, .socks, .banana]
         source.presentsDelay = 0.3
         let asking = Task { await parts.board.syncPresents() }
-        try? await Task.sleep(for: .seconds(0.1))
+        try? await Task.sleep(seconds: 0.1)
         XCTAssertTrue(parts.presents.awaitingPicks)
         XCTAssertNil(parts.presents.open(0), "Not while the picks are on their way")
         await asking.value
@@ -600,7 +600,7 @@ final class HolidayLeaderboardTests: XCTestCase {
         source.gifts = [.goldenMouse, .socks, .banana]
         source.presentsDelay = HolidayLeaderboard.presentsHold + 1
         let asking = Task { await parts.board.syncPresents() }
-        try? await Task.sleep(for: .seconds(HolidayLeaderboard.presentsHold + 0.3))
+        try? await Task.sleep(seconds: HolidayLeaderboard.presentsHold + 0.3)
         XCTAssertFalse(parts.presents.awaitingPicks, "The boxes open on the Mac's own pick")
         asking.cancel()
         await asking.value
@@ -614,10 +614,10 @@ final class HolidayLeaderboardTests: XCTestCase {
         await parts.board.join(as: "Jolly Sprout")
         source.leaveDelay = 0.3
         parts.board.leave()
-        try? await Task.sleep(for: .seconds(0.05))
+        try? await Task.sleep(seconds: 0.05)
         let rejoined = await parts.board.join(as: "Merry Robin")
         XCTAssertTrue(rejoined)
-        try? await Task.sleep(for: .seconds(0.5))
+        try? await Task.sleep(seconds: 0.5)
         let lastLeave = source.calls.lastIndex(of: "leave")!
         let lastJoin = source.calls.lastIndex(of: "join")!
         XCTAssertLessThan(lastLeave, lastJoin, "The leave can't delete the new row")
@@ -772,7 +772,7 @@ private final class FakeSource: HolidayBoardSource {
 
     func score(_ counts: [HolidayCharacter: Int]) async throws -> Int {
         calls.append("score")
-        if slow { try await Task.sleep(for: .seconds(30)) }
+        if slow { try await Task.sleep(seconds: 30) }
         if let scoreError { throw scoreError }
         sentCounts = counts
         if storesScores { stored = counts }
@@ -781,7 +781,7 @@ private final class FakeSource: HolidayBoardSource {
 
     func leave() async throws {
         calls.append("leave")
-        if leaveDelay > 0 { try await Task.sleep(for: .seconds(leaveDelay)) }
+        if leaveDelay > 0 { try await Task.sleep(seconds: leaveDelay) }
         if failing { throw HolidaySantaError.unavailable }
     }
 
@@ -795,7 +795,7 @@ private final class FakeSource: HolidayBoardSource {
 
     func presents(opened: Set<Int>) async throws -> HolidayPresentsReply {
         calls.append("presents")
-        if presentsDelay > 0 { try await Task.sleep(for: .seconds(presentsDelay)) }
+        if presentsDelay > 0 { try await Task.sleep(seconds: presentsDelay) }
         if presentsFail { throw HolidaySantaError.unavailable }
         if let presentsError { throw presentsError }
         openedSent = opened

@@ -22,7 +22,7 @@ final class HolidayPresentsWindowController: NSObject, AppWindowPresenter, NSWin
             // The view keeps one height as presents are opened and used, so the window never has
             // to be resized by hand: resizing it from code while AppKit was laying it out (a
             // power-up starting as the popover opened, with this window closed) crashed the app.
-            hosting.sizingOptions = [.preferredContentSize]
+            hosting.followsContentSize = true
             self.hosting = hosting
             let w = NSWindow(contentViewController: hosting)
             w.title = "Presents"
@@ -48,7 +48,7 @@ final class HolidayPresentsWindowController: NSObject, AppWindowPresenter, NSWin
                     let hasBoxes = festive && holiday.presentsStage != nil
                     defer { hadBoxes = hasBoxes }
                     guard let self, !festive || (hadBoxes && !hasBoxes) else { return }
-                    self.hosting?.sizingOptions = []
+                    self.hosting?.followsContentSize = false
                     DispatchQueue.main.async { [weak self] in self?.window?.close() }
                 }
         }

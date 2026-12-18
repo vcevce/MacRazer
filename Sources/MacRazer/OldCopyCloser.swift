@@ -29,7 +29,7 @@ final class OldCopyCloser: ObservableObject {
 
     /// Long enough for a normal quit to finish on its own: it can wait two seconds for a Santa
     /// score and a few for a device test step to put the mouse back.
-    static let grace: Duration = .seconds(10)
+    static let grace: TimeInterval = 10
 
     /// The copies to close: started before this one, and from this same app or from one no
     /// longer on disk (an update moves the old app aside, then deletes it). A copy from another
@@ -61,12 +61,12 @@ final class OldCopyCloser: ObservableObject {
               pids.map(String.init).joined(separator: ", "))
         old.forEach { $0.terminate() }
         Task { [weak self] in
-            try? await Task.sleep(for: Self.grace)
+            try? await Task.sleep(seconds: Self.grace)
             let left = old.filter { !$0.isTerminated }
             guard !left.isEmpty else { return }
             NSLog("MacRazer: the older copy didn't quit, forcing it")
             left.forEach { $0.forceTerminate() }
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(seconds: 2)
             self?.stillOpen = left.contains { !$0.isTerminated }
         }
     }

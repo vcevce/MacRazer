@@ -35,11 +35,21 @@ final class SettingsWindowController: AppWindowPresenter {
                                     updateChecker: updateChecker,
                                     onDone: { [weak self] in self?.window?.close() },
                                     onAutoInstallChanged: onAutoInstallChanged)
-            let hosting = NSHostingController(rootView: root)
-            // No automatic sizing: the view is a fixed size, and the size the hosting
-            // controller asks for counts the title bar strip the view draws under, which
-            // would leave a 28pt empty band at the bottom.
-            hosting.sizingOptions = []
+            let hosting: NSViewController
+            if #available(macOS 13, *) {
+                // No automatic sizing: the view is a fixed size, and the size the hosting
+                // controller asks for counts the title bar strip the view draws under, which
+                // would leave a 28pt empty band at the bottom.
+                let fixed = NSHostingController(rootView: root)
+                fixed.sizingOptions = []
+                hosting = fixed
+            } else {
+                // macOS 12 has no sizing options to switch off, and its hosting view holds the
+                // window to the size it asks for. So the strip is taken off the top of what the
+                // view asks for instead, and the two cancel out.
+                let strip = NSWindow.frameRect(forContentRect: .zero, styleMask: [.titled]).height
+                hosting = NSHostingController(rootView: root.padding(.top, -strip))
+            }
             let w = NSWindow(contentViewController: hosting)
             w.title = "MacRazer Settings"
             // The sidebar runs up under the traffic lights, as in System Settings, so the

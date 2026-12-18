@@ -191,7 +191,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
                 self?.applyAppearance(theme: theme, glass: glass, systemIsDark: system.isDark)
             }
             .store(in: &cancellables)
-        let hosting = NSHostingController(rootView: PopoverView(
+        let hosting = WindowHostingController(rootView: PopoverView(
             controller: controller, remapper: remapper, updateChecker: updateChecker,
             launchAtLogin: launchAtLogin, appearance: appearance,
             onOpenSettings: { [weak self] in
@@ -230,7 +230,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
                 self.windowRequested = true
                 self.accessoryTestWindow.show(accessory)
             }))
-        hosting.sizingOptions = [.preferredContentSize] // popover auto-fits the SwiftUI content
+        hosting.followsContentSize = true // popover auto-fits the SwiftUI content
         popover.contentViewController = hosting
         // On macOS 13 the popover's appearance doesn't reach its SwiftUI content: a Dark or
         // Razer Green popover kept black, light-mode text (a tester's report, 0.11.0-dev).

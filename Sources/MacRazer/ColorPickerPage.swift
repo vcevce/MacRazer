@@ -24,7 +24,7 @@ struct BackButton: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .keyboardShortcut(escapes ? KeyboardShortcut.cancelAction : nil)
+        .keyboardShortcutCompat(escapes ? KeyboardShortcut.cancelAction : nil)
         .help(escapes ? "Back (Esc)" : "Back")
     }
 }
@@ -115,7 +115,7 @@ struct ColorPickerPage: View {
                 .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(Color.primary.opacity(0.25), lineWidth: 1))
             VStack(alignment: .leading, spacing: 2) {
                 Text(String(format: "#%02X%02X%02X", rgb.r, rgb.g, rgb.b))
-                    .font(.system(size: 13, weight: .semibold)).monospaced()
+                    .font(.system(size: 13, weight: .semibold).monospaced())
                     .textSelection(.enabled)
                 Text("R \(rgb.r)  G \(rgb.g)  B \(rgb.b)")
                     .font(.system(size: 11)).monospacedDigit()

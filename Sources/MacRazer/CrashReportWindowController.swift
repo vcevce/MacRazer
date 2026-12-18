@@ -55,7 +55,7 @@ final class CrashReportWindowController: NSObject, AppWindowPresenter, NSWindowD
                     self?.window?.close()
                 })
             let hosting = WindowHostingController(rootView: root)
-            hosting.sizingOptions = [.preferredContentSize]
+            hosting.followsContentSize = true
             let w = NSWindow(contentViewController: hosting)
             w.title = "MacRazer Crash Report"
             w.styleMask = [.titled, .closable]

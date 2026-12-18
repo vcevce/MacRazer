@@ -233,7 +233,7 @@ final class HolidayPowerUpsTests: XCTestCase {
         XCTAssertTrue(parts.powerUps.isPlaying)
         parts.holiday.setBannerInView(true)
         // The game hears of it a turn later, on the main queue.
-        try await Task.sleep(for: .milliseconds(50))
+        try await Task.sleep(seconds: 0.05)
         XCTAssertEqual(parts.game.loopStarts, starts, "Settings' loop, and its peek, carry on")
         XCTAssertTrue(parts.powerUps.isPlaying)
     }

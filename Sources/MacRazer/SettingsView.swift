@@ -186,7 +186,7 @@ struct SettingsView: View {
     }
 
     private var tipButton: some View {
-        Link(destination: ProjectLinks.tip) {
+        LinkCompat(destination: ProjectLinks.tip) {
             HStack(spacing: 7) {
                 Image(systemName: "heart.fill").foregroundStyle(Color(nsColor: .systemPink))
                 Text("Leave a Tip").foregroundStyle(.primary)
@@ -448,7 +448,14 @@ struct SettingsView: View {
         ) {
             // Shown rather than hidden when unavailable: running straight from the disk image
             // is a real thing people do, and "why is this switch dead" deserves an answer.
-            if !launchAtLogin.isSupported {
+            if !LaunchAtLogin.systemCanRegister {
+                // macOS 12: the app can't register itself, so point at where it's done by hand.
+                sectionNote("On macOS 12, add MacRazer yourself: System Preferences › Users & Groups › "
+                     + "Login Items, then the + button.")
+                Button("Open Users & Groups…") { launchAtLogin.openLoginItemsSettings() }
+                    .buttonStyle(.plain).font(.system(size: 11))
+                    .foregroundStyle(Color.razerGreenText)
+            } else if !launchAtLogin.isSupported {
                 sectionNote("Move MacRazer to your Applications folder to use this. A login item "
                      + "pointing into a disk image stops working the moment it's ejected.")
             } else if let error = launchAtLogin.lastError {
@@ -721,8 +728,8 @@ struct SettingsView: View {
             if let heading {
                 Text(heading.uppercased())
                     .font(.system(size: 10.5, weight: .semibold))
-                    .foregroundStyle(.secondary)
                     .kerning(0.5)
+                    .foregroundStyle(.secondary)
                     .padding(.leading, 4)
             }
             VStack(alignment: .leading, spacing: 0) { content() }

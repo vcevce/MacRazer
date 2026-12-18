@@ -112,6 +112,9 @@ func renderLook(_ args: [String]) -> PopoverLook {
     guard RenderOptions.crop == nil else {
         renderFailed("crop= works on hosted renders only. Add `hosted`.")
     }
+    guard #available(macOS 13, *) else {
+        renderFailed("this render uses `ImageRenderer`, which needs macOS 13. Add `hosted`.")
+    }
     // In the look's colour scheme, to match its backdrop. Without it `.secondary` and
     // `.tertiary` resolve for the other scheme and read as a contrast bug that isn't there.
     let renderer = ImageRenderer(
@@ -330,14 +333,19 @@ case "login-item":
     }
     print("Bundle:   \(Bundle.main.bundleURL.path)")
     print("Eligible: \(loginItem.isSupported ? "yes" : "no — not an installed .app (see AppLocation)")")
-    let status = SMAppService.mainApp.status
     let described: String
-    switch status {
-    case .enabled: described = "enabled — macOS will start MacRazer at login"
-    case .notRegistered: described = "not registered — the switch is off"
-    case .requiresApproval: described = "requires approval in System Settings › General › Login Items"
-    case .notFound: described = "not found — macOS has no record of this bundle"
-    @unknown default: described = "unknown (raw \(status.rawValue))"
+    if #available(macOS 13, *) {
+        let status = SMAppService.mainApp.status
+        switch status {
+        case .enabled: described = "enabled — macOS will start MacRazer at login"
+        case .notRegistered: described = "not registered — the switch is off"
+        case .requiresApproval: described = "requires approval in System Settings › General › Login Items"
+        case .notFound: described = "not found — macOS has no record of this bundle"
+        @unknown default: described = "unknown (raw \(status.rawValue))"
+        }
+    } else {
+        described = "not available — macOS 12 has no login item the app can set itself. "
+            + "Add MacRazer in System Preferences › Users & Groups › Login Items"
     }
     print("Status:   \(described)")
     print("Default applied once: \(UserDefaults.standard.bool(forKey: "launchAtLoginDefaultApplied"))")

@@ -1263,7 +1263,7 @@ enum RazerDevices {
     /// each keep their own, and a replug starts from the row again. In memory only: probing
     /// again on the next launch is cheap, and a stale id saved to disk could outlive a fix
     /// to the row. Locked: HID traffic reads it off the main thread.
-    private static let learned = OSAllocatedUnfairLock<[UInt64: LearnedId]>(initialState: [:])
+    private static let learned = Locked<[UInt64: LearnedId]>(initialState: [:])
 
     /// From now on, every command over `link` that would go out on `replacing` goes out on
     /// `id` instead. The row's other ids (a per-command override, the matrix id) stay as
@@ -1291,7 +1291,7 @@ enum RazerDevices {
     /// Per pid, the groups the docked mouse answered on. Empty: it has no lights. Missing: not
     /// asked yet, or nothing heard, so the row's values stand. Per pid, since one dock at a
     /// time is what anyone has. In memory only: the mouse on the dock can change.
-    private static let dockedLighting = OSAllocatedUnfairLock<[Int: [UInt8]]>(initialState: [:])
+    private static let dockedLighting = Locked<[Int: [UInt8]]>(initialState: [:])
 
     /// Records what the mouse on dock `pid` answered. nil forgets it. Ignored on other pids.
     static func learnDockedLighting(_ found: DeviceProbe.DockedLighting, pid: Int) {
@@ -1335,7 +1335,7 @@ enum RazerDevices {
     /// never add to it, and nothing that talks to the mouse reads it: transaction ids, LEDs,
     /// DPI and the rest always come from the row as built. Locked, since the HID side asks
     /// for rows off the main thread.
-    private static let narrowed = OSAllocatedUnfairLock<[Int: Set<RazerFeature>]>(initialState: [:])
+    private static let narrowed = Locked<[Int: Set<RazerFeature>]>(initialState: [:])
 
     /// Replaces what the online support list says. Call on the main thread; observers of
     /// `supportChanged` update there.

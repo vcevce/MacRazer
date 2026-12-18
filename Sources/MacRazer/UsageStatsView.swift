@@ -177,7 +177,7 @@ final class UsageStatsWindowController: NSObject, AppWindowPresenter, NSWindowDe
         if window == nil {
             let controller = WindowHostingController(rootView: UsageStatsConsentView(
                 stats: stats, onDone: { [weak self] in self?.window?.close() }))
-            controller.sizingOptions = [.preferredContentSize]
+            controller.followsContentSize = true
             let w = NSWindow(contentViewController: controller)
             w.title = "Help Improve MacRazer"
             w.styleMask = [.titled, .closable]

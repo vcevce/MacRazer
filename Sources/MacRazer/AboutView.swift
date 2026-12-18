@@ -155,7 +155,7 @@ struct AboutView: View {
             sectionNote("MacRazer was built with Hiveship. It's an issue tracker for planning "
                         + "work, tracking bugs, and handing issues to coding agents as well as "
                         + "the people on your team.")
-            Link(destination: ElsewhereLinks.hiveship) {
+            LinkCompat(destination: ElsewhereLinks.hiveship) {
                 Label("Go to Hiveship", systemImage: "arrow.up.right")
             }
             .buttonStyle(.bordered)
@@ -169,11 +169,11 @@ struct AboutView: View {
     /// there is no address in a public binary for scrapers to harvest.
     private var footer: some View {
         HStack(spacing: 10) {
-            Link(destination: ProjectLinks.issues) {
+            LinkCompat(destination: ProjectLinks.issues) {
                 Label("Report an Issue", systemImage: "exclamationmark.bubble")
             }
             .buttonStyle(.bordered)
-            Link(destination: ProjectLinks.tip) {
+            LinkCompat(destination: ProjectLinks.tip) {
                 Label("Leave a Tip", systemImage: "heart")
             }
             .buttonStyle(.bordered)

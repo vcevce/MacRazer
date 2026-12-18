@@ -175,7 +175,7 @@ public struct HolidayScoreLine: View {
             if showsLink {
                 Button { onLeaderboard?() } label: {
                     HStack(spacing: 5) {
-                        Image(systemName: "trophy.fill").font(.system(size: 10)).foregroundStyle(HolidayColor.gold)
+                        Image(systemName: HolidaySymbol.trophy).font(.system(size: 10)).foregroundStyle(HolidayColor.gold)
                         Text("See the Santa leaderboard").font(.system(size: 11, weight: .semibold))
                         Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold))
                             .foregroundStyle(.secondary)
@@ -252,7 +252,7 @@ public struct HolidayScoreLine: View {
     private var link: some View {
         Button { onLeaderboard?() } label: {
             HStack(spacing: 5) {
-                Image(systemName: "trophy.fill").font(.system(size: 10)).foregroundStyle(HolidayColor.gold)
+                Image(systemName: HolidaySymbol.trophy).font(.system(size: 10)).foregroundStyle(HolidayColor.gold)
                 Text(leaderboard.joined ? "Leaderboard" : "Join the Santa leaderboard")
                     .font(.system(size: 11, weight: .semibold))
                 Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold))

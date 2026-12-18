@@ -123,7 +123,7 @@ public struct HolidayPresentsRow: View {
         let token = UUID()
         undoToken = token
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(5))
+            try? await Task.sleep(seconds: 5)
             if undoToken == token { undoShown = false }
         }
     }
@@ -339,7 +339,7 @@ public struct HolidayPresentsView: View {
             openedAt[box] = Date()
             // Back to the still gift once it's out, so nothing keeps redrawing.
             Task { @MainActor in
-                try? await Task.sleep(for: .seconds(openingSeconds + 0.4))
+                try? await Task.sleep(seconds: openingSeconds + 0.4)
                 openedAt[box] = nil
             }
         }

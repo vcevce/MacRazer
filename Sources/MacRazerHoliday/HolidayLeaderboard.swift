@@ -312,7 +312,7 @@ public final class HolidayLeaderboard: ObservableObject {
         let left = Self.syncInterval - holiday.now().timeIntervalSince(pausedAt)
         guard left > 0 else { return }
         breakEnd = Task { [weak self] in
-            guard (try? await Task.sleep(for: .seconds(left + 1))) != nil else { return }
+            guard (try? await Task.sleep(seconds: left + 1)) != nil else { return }
             self?.objectWillChange.send()
         }
     }
@@ -444,7 +444,7 @@ public final class HolidayLeaderboard: ObservableObject {
     public func syncBeforeQuit(within seconds: Double = 2, done: @escaping @MainActor () -> Void) {
         let finished = Task { await sync() }
         Task {
-            try? await Task.sleep(for: .seconds(seconds))
+            try? await Task.sleep(seconds: seconds)
             finished.cancel()
         }
         Task {
@@ -481,7 +481,7 @@ public final class HolidayLeaderboard: ObservableObject {
             if presents.opened.isEmpty { presents.awaitingPicks = true }
             let release = Task { [weak self] in
                 // Cancelled once the answer is in: then a later request may hold them again.
-                guard (try? await Task.sleep(for: .seconds(Self.presentsHold))) != nil else { return }
+                guard (try? await Task.sleep(seconds: Self.presentsHold)) != nil else { return }
                 self?.presents.awaitingPicks = false
             }
             let reply: HolidayPresentsReply?

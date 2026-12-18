@@ -69,6 +69,16 @@ enum PopoverLook: Equatable, CaseIterable {
     }
 
     var appearanceName: NSAppearance.Name { isDark ? .darkAqua : .aqua }
+
+    /// The solid look of the same theme, for a window that can't be glass (macOS 12, see
+    /// `WindowBackdrop.usesContainer`).
+    var solid: PopoverLook {
+        switch self {
+        case .lightGlass, .solidLight: return .solidLight
+        case .darkGlass, .solidDark: return .solidDark
+        case .greenGlass, .solidGreen: return .solidGreen
+        }
+    }
 }
 
 /// The Appearance settings, stored in UserDefaults. Shared by the Settings window, which
@@ -126,6 +136,8 @@ final class AppearanceSettings: ObservableObject {
         let look = windowLook ?? look(systemIsDark: NSApplication.shared.effectiveAppearance.isDark)
         WindowBackdrop.apply(look, to: window)
         // Candy canes and snow behind the content in December; nothing the rest of the year.
+        // Not on macOS 12, whose windows have no container to hold them.
+        guard WindowBackdrop.usesContainer else { return }
         let container = WindowBackdrop.container(of: window)
         if container.decor == nil { container.setDecor(HolidayWindowDecor.makeView(for: window)) }
     }
@@ -174,11 +186,29 @@ enum PopoverLayout {
 /// bar without that, but AppKit logs a warning for any view added there.
 @MainActor
 enum WindowBackdrop {
+    /// False on macOS 12. There a hosting view sizes its window itself, on every constraints
+    /// pass, and only gets it right as the window's own content view: nothing switches that
+    /// off (`sizingOptions` came with macOS 13). Put in a container below the title bar and
+    /// resized from there as well, the two never agree on a size and AppKit ends the app. So a
+    /// macOS 12 window keeps its hosting view as its content view, follows its content the
+    /// way macOS 12 always did, and is the theme's solid colour: no glass and no decorations,
+    /// which need the container.
+    static var usesContainer: Bool {
+        if #available(macOS 13, *) { true } else { false }
+    }
+
     static func apply(_ look: PopoverLook, to window: NSWindow) {
         window.appearance = NSAppearance(named: look.appearanceName)
         // The title bar shows whatever is behind it, so it matches the rest of the window
         // instead of drawing its own grey strip.
         window.titlebarAppearsTransparent = true
+        guard usesContainer else {
+            window.isOpaque = true
+            window.backgroundColor = look.solid.backdropColor
+            // As below for macOS 13: the content is told the appearance directly.
+            window.contentView?.appearance = window.appearance
+            return
+        }
         let container = container(of: window)
         // As for the popover (see AppDelegate): macOS 13 can leave the SwiftUI content in
         // light mode under a dark window, so there the content is told directly. That means
@@ -356,13 +386,24 @@ final class WindowBackdropContainer: NSViewController {
 }
 
 /// The hosting controller for a window that follows its content's size
-/// (`sizingOptions = [.preferredContentSize]`) and is tracked by `AppearanceSettings`.
+/// (`sizingOptions = [.preferredContentSize]`) and is tracked by `AppearanceSettings`. The
+/// popover's too, for `followsContentSize`.
 ///
 /// A plain one's `preferredContentSize` changes during its own view's layout, with no key-value
 /// notice, no `preferredContentSizeDidChange(for:)` on the parent, and no layout pass for the
 /// `WindowBackdropContainer` around it. The window then kept its old size and cut the content
 /// off. So this one tells the container.
 final class WindowHostingController<Content: View>: NSHostingController<Content> {
+    /// Whether `preferredContentSize` follows the content's size: `sizingOptions =
+    /// [.preferredContentSize]` on macOS 13 and later, and `[]` when false. macOS 12 has no
+    /// sizing options: there a hosting view always sizes its window or popover itself (see
+    /// `WindowBackdrop.usesContainer`), so this changes nothing.
+    var followsContentSize = false {
+        didSet {
+            if #available(macOS 13, *) { sizingOptions = followsContentSize ? [.preferredContentSize] : [] }
+        }
+    }
+
     override func viewDidLayout() {
         super.viewDidLayout()
         (parent as? WindowBackdropContainer)?.contentDidLayout()

@@ -275,7 +275,7 @@ final class CheckupPolicyTests: XCTestCase {
 
 @MainActor
 final class CheckupStorageTests: XCTestCase {
-    private static let suite = "MacRazerTests.Checkup"
+    nonisolated private static let suite = "MacRazerTests.Checkup"
     private var defaults: UserDefaults { UserDefaults(suiteName: Self.suite)! }
     private let pid = 0x00DB
     private let start = Date(timeIntervalSince1970: 1_800_000_000)

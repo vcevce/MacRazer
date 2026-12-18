@@ -741,9 +741,9 @@ final class DeviceTestModel: ObservableObject {
         // `MouseController` looks after the mode of a mouse with private keys.
         let keepsLeftover = RazerDevices.dpiButtonPrivateKeys(pid: pid) == nil
         let wait: @Sendable () -> Void = { [weak self] in
-            Task { @MainActor in self?.dpiButtonListening = true }
+            Task { @MainActor [weak self] in self?.dpiButtonListening = true }
             _ = stop.wait(timeout: .now() + DeviceTestSteps.dpiButtonSeconds)
-            Task { @MainActor in self?.dpiButtonListening = false }
+            Task { @MainActor [weak self] in self?.dpiButtonListening = false }
         }
         let (data, error) = await Task.detached { () -> (DeviceReport.DpiButtonData?, String?) in
             let (result, error, dropped) = BluetoothProbe.check(hidName: name, onUnsolicited: recorder.heardOverService) {

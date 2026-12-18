@@ -404,8 +404,8 @@ struct DeviceTestView: View {
     nonisolated static func sideKeypadSeizeSummary(_ data: DeviceReport.SideKeypadData) -> String {
         guard data.seizedHeard != nil else { return data.seize.isEmpty ? "No keypad channel" : "macOS said no" }
         switch (data.seizedHeard == true, data.seizedReachedMac) {
-        case (true, false): return "Works"
-        case (true, true): return "Heard, but the key still got through"
+        case (true, false?): return "Works"
+        case (true, true?): return "Heard, but the key still got through"
         case (true, nil): return "Heard"
         case (false, _): return "Nothing heard"
         }

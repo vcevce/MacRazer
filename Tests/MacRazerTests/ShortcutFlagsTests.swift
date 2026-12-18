@@ -7,6 +7,7 @@ import XCTest
 @testable import MacRazer
 
 /// The flags stored with a shortcut a button sends. macOS matches its own shortcuts on them.
+@MainActor
 final class ShortcutFlagsTests: XCTestCase {
     func testTheArrowPresetsAreStoredWithTheFlagsMacOSMatchesOn() {
         // Mission Control, App Exposé and the Space shortcuts are stored by macOS as

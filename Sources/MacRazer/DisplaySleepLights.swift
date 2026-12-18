@@ -65,6 +65,10 @@ struct DisplaySleepLights {
     /// didn't answer is asleep, with its lights off already.
     private var triedKey: String?
 
+    /// Spelled out for Swift 6.1 (Xcode 16), where a private property makes the one the
+    /// compiler writes private too.
+    init(store: DimmedLightsStore = DimmedLightsStore()) { self.store = store }
+
     mutating func setWantsDark(_ dark: Bool) {
         guard dark != wantsDark else { return }
         wantsDark = dark

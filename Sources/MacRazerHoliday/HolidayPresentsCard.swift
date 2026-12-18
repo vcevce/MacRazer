@@ -185,8 +185,8 @@ struct WigglingGift: View {
     let wiggles: Bool
 
     /// The shake's angles, a tenth of a second each, dying away to rest.
-    static let steps: [Double] = [14, -12, 9, -6, 3, 0]
-    static let step = 0.1, every = 3.0
+    nonisolated static let steps: [Double] = [14, -12, 9, -6, 3, 0]
+    nonisolated static let step = 0.1, every = 3.0
 
     var body: some View {
         if wiggles {

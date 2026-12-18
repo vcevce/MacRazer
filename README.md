@@ -1,5 +1,24 @@
 # Razer mouse control for macOS
 
+> **This is a fork for macOS 12 Monterey.** The original,
+> [SorcRR/MacRazer](https://github.com/SorcRR/MacRazer), needs macOS 13; this build is the
+> same app with the minimum lowered to macOS 12, so it also runs on Intel Macs that stop at
+> Monterey (a 2013 Mac Pro, for one). It is still one universal app for Apple Silicon and
+> Intel. On macOS 13 and later it behaves as the original does. On macOS 12:
+>
+> - **Start at login** can't be set from the app. Add MacRazer yourself in System
+>   Preferences › Users & Groups › Login Items; Settings has a button that opens it.
+> - **The battery usage graphs** need Swift Charts, which macOS 12 doesn't have. The page
+>   shows the figures without the two charts.
+> - **The app's windows are always solid**, never glass, and carry no holiday decorations.
+>   The popover is themed as usual.
+> - A few finishing touches are missing: text editors keep their own background, and number
+>   changes aren't animated.
+>
+> This fork looks for updates in its own releases, not the original's, because an update from
+> there would not start on macOS 12. It builds with Xcode 16.4. Everything below is the
+> original README.
+
 A native menu bar app to control Razer mice on macOS. Razer does ship a Synapse for Mac now,
 but its [supported-device list](https://mysupport.razer.com/app/answers/detail/a_id/14809/~/razer-synapse-for-mac-supported-and-compatible-devices)
 is short and doesn't include the Cobra HyperSpeed or Atheris — this fills that gap. It talks
@@ -520,7 +539,7 @@ a serial).
 
 ## Requirements
 
-macOS 13 Ventura or later, on Apple Silicon or Intel.
+macOS 12 Monterey or later, on Apple Silicon or Intel. (The original project needs macOS 13.)
 
 **Connect over the 2.4 GHz dongle or a USB-C cable.** That's where Razer exposes its full
 control protocol. The **Cobra HyperSpeed and Basilisk V3 X HyperSpeed also work over

@@ -42,7 +42,7 @@ the menu bar app; with a subcommand it runs a CLI diagnostic (see §9).
 
 ## 2. Quick start
 
-Runs on macOS 13+ (Apple Silicon or Intel). Building needs Xcode 16 / Swift 6.1, which needs
+Runs on macOS 12+ (Apple Silicon or Intel; the original needs 13). Building needs Xcode 16 / Swift 6.1, which needs
 macOS 14.5 or later.
 
 ```sh
